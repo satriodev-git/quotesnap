@@ -1,9 +1,9 @@
 "use client";
 
 import { ArrowRight, CheckCircle2, Clock, FileText, Smartphone } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 export default function LandingPage() {
   const [email, setEmail] = useState("");
@@ -30,6 +30,8 @@ export default function LandingPage() {
         throw new Error(data.error || "Failed to join waitlist");
       }
 
+      trackEvent('waitlist_submit', { businessType });
+
       const waitlistId = data.data?.id;
       window.location.href = waitlistId ? `/thank-you?id=${waitlistId}` : "/thank-you";
     } catch (err: any) {
@@ -47,12 +49,23 @@ export default function LandingPage() {
             <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white font-bold">Q</div>
             <span className="font-bold text-xl tracking-tight text-slate-900">QuoteSnap</span>
           </div>
-          <Link
-            href="#waitlist"
-            className="text-sm font-medium text-primary hover:text-primary-hover transition-colors"
-          >
-            Join Early Access
-          </Link>
+          <div className="flex items-center gap-6">
+            <button
+              onClick={() => {
+                trackEvent('pricing_click');
+                alert("Pricing is currently being finalized! Join the waitlist to get early access founding member rates.");
+              }}
+              className="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors hidden sm:block"
+            >
+              Pricing
+            </button>
+            <Link
+              href="#waitlist"
+              className="text-sm font-medium text-primary hover:text-primary-hover transition-colors"
+            >
+              Join Early Access
+            </Link>
+          </div>
         </div>
       </nav>
 
@@ -77,12 +90,14 @@ export default function LandingPage() {
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
           <Link
             href="#waitlist"
+            onClick={() => trackEvent('cta_join_click', { location: 'hero_primary' })}
             className="w-full sm:w-auto px-8 py-4 bg-primary hover:bg-primary-hover text-white rounded-xl font-medium text-lg transition-all shadow-lg shadow-primary/30 flex items-center justify-center gap-2 hover:-translate-y-0.5"
           >
             Join Early Access <ArrowRight className="w-5 h-5" />
           </Link>
           <Link
             href="/product-preview"
+            onClick={() => trackEvent('cta_preview_click', { location: 'hero_secondary' })}
             className="w-full sm:w-auto px-8 py-4 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-xl font-medium text-lg transition-all border border-slate-200 flex items-center justify-center gap-2"
           >
             See Live Preview
@@ -267,6 +282,9 @@ export default function LandingPage() {
             <button
               type="submit"
               disabled={isSubmitting}
+              onClick={() => {
+                if (!isSubmitting) trackEvent('cta_join_click', { location: 'waitlist_form' })
+              }}
               className="w-full py-4 px-6 bg-primary hover:bg-primary-hover text-white rounded-xl font-medium transition-all shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 mt-2 disabled:opacity-70 flex justify-center items-center gap-2"
             >
               {isSubmitting ? (

@@ -3,6 +3,7 @@
 import { CheckCircle2, ChevronRight, Share2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 export default function ThankYou() {
     const [submitted, setSubmitted] = useState(false);
@@ -35,6 +36,13 @@ export default function ThankYou() {
             if (!res.ok) {
                 throw new Error(data.error || "Failed to submit survey");
             }
+
+            // The user requested tracking events like willingness_pay_yes|maybe|no
+            let eventSuffix = 'no';
+            if (pricingWillingness.includes('Yes')) eventSuffix = 'yes';
+            if (pricingWillingness.includes('Maybe')) eventSuffix = 'maybe';
+
+            trackEvent(`willingness_pay_${eventSuffix}`);
 
             setSubmitted(true);
         } catch (err: any) {

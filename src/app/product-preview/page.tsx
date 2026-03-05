@@ -3,6 +3,7 @@
 import { ArrowLeft, Edit2, FileDown, FileText, Send, UploadCloud } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 export default function ProductPreview() {
     const [isGenerating, setIsGenerating] = useState(false);
@@ -26,6 +27,7 @@ export default function ProductPreview() {
                 </Link>
                 <Link
                     href="/#waitlist"
+                    onClick={() => trackEvent('cta_join_click', { location: 'preview_nav' })}
                     className="px-4 py-2 bg-primary/10 text-primary hover:bg-primary/20 rounded-lg text-sm font-medium transition-colors"
                 >
                     Join Early Access
